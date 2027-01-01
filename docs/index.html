@@ -74,13 +74,22 @@ html.is-free .paid,html.is-free a.btn.paid{display:none}
 .head h1{font-size:clamp(40px,6vw,64px);line-height:1;font-weight:700;letter-spacing:-.035em;margin-top:14px}
 .head p{color:var(--sub);font-size:clamp(17px,2vw,19px);margin-top:14px;max-width:36em}
 .shot{margin:0}
-.shot img{display:block;width:100%;height:auto;border-radius:10px;box-shadow:0 0 0 1px rgba(27,31,35,.12),0 24px 56px -32px rgba(27,31,35,.5)}
+.shot img,.shot video{display:block;width:100%;height:auto;border-radius:10px;box-shadow:0 0 0 1px rgba(27,31,35,.12),0 24px 56px -32px rgba(27,31,35,.5)}
+/* The video plays where the picture is, at the picture's own shape. */
+.shot video{aspect-ratio:2196/1260;object-fit:contain;background:var(--bg)}
+.shot [hidden]{display:none}
+.shot figcaption{margin-top:12px;font-size:12.5px;color:var(--muted)}
+.watch[hidden]{visibility:hidden}
+.watch{display:flex;justify-content:center;margin-top:28px}
+.watch svg{width:11px;height:12px;fill:currentColor}
+.watch span{font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
 
 /* ---------------- description beside the purchase box ---------------- */
 .body{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:56px;margin-top:72px;align-items:start}
 .about h2{font-size:22px;font-weight:600;letter-spacing:-.01em;margin:0 0 12px}
 .about h2:not(:first-child){margin-top:44px}
 .about p{color:var(--sub);font-size:16px;max-width:36em}
+.about .shot{margin-top:22px;max-width:598px}
 .about p b{color:var(--ink);font-weight:600}
 
 .box{border:1px solid var(--line);border-radius:20px;background:rgba(255,255,255,.45);padding:24px}
@@ -114,6 +123,8 @@ footer a:hover{color:var(--ink)}
   .head{padding-top:48px}
 }
 @media(max-width:620px){
+  /* Actual size, from the left: the names of the inserts stay readable. */
+  .about .shot img{height:183px;object-fit:cover;object-position:left}
   .top .inner{padding:10px 16px}
   .head .cta{width:100%}
 }
@@ -153,13 +164,19 @@ footer a:hover{color:var(--ink)}
 </section>
 
 <figure class="shot">
-  <img src="img/hero.png" width="2196" height="1260" decoding="async" alt="Level Mirror after a plug-in that made the sound 5.2 dB louder: the levels before and after over the last 20 seconds, apart until Match level was pressed and together since">
+  <img id="still" src="img/hero.png" width="2196" height="1260" decoding="async" alt="Level Mirror after a plug-in that made the sound 5.2 dB louder: the levels before and after over the last 20 seconds, apart until Match level was pressed and together since">
+  <video id="film" src="img/level-mirror.mp4" width="1920" height="1080" controls playsinline preload="none" poster="img/hero.png" hidden></video>
 </figure>
+<div class="watch"><a class="btn ghost" id="watch" href="img/level-mirror.mp4"><svg viewBox="0 0 11 12" aria-hidden="true"><path d="M0 0l11 6-11 6z"/></svg>Watch it work <span>0:27</span></a></div>
 
 <div class="body">
   <div class="about">
     <h2>Judge the sound, not the level</h2>
     <p>Add a few dB and almost anything sounds like an improvement. Put one Level Mirror before your plug-ins and one after, press <b>Match level</b>, and the after plays as loud as the before.</p>
+    <figure class="shot">
+      <img src="img/inserts.png" width="1195" height="366" decoding="async" alt="A keyboard track in Pro Tools with three inserts: Level Mirror, Analog Equalizer and Level Mirror again">
+      <figcaption>One before the EQ, one after, on a track in Pro Tools. The EQ is Analog Equalizer, our own demo EQ.</figcaption>
+    </figure>
 
     <h2>Hold to hear the before</h2>
     <p><b>Hear before</b> plays the sound from before your plug-ins, at the same point in the song. Compare one plug-in or a whole chain: Level Mirror measures the delay and lines the two up.</p>
@@ -202,13 +219,27 @@ footer a:hover{color:var(--ink)}
     <a href="https://tokyomeltdown.github.io" target="_blank" rel="noopener">tokyomeltdown</a>
     <a href="https://x.com/tokyomeltdownJP" target="_blank" rel="noopener" aria-label="X (@tokyomeltdownJP)"><svg viewBox="0 0 24 24" style="width:14px;height:14px;vertical-align:-2px;fill:currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
   </div>
-  <p>© 2026 tokyomeltdown · Payments handled by Gumroad. VST is a registered trademark of Steinberg Media Technologies GmbH. Apple, Mac, macOS and Audio Units are trademarks of Apple Inc. AAX is a trademark of Avid Technology, Inc.</p>
+  <p>© 2026 tokyomeltdown · Payments handled by Gumroad. VST is a registered trademark of Steinberg Media Technologies GmbH. Apple, Mac, macOS and Audio Units are trademarks of Apple Inc. AAX and Pro Tools are trademarks of Avid Technology, Inc.</p>
  </div>
 </footer>
 
 <script>
 (function(){
   "use strict";
+
+  /* ------------------------------------------------ the video */
+  // Plays in the picture's place, with sound, and gives the place back at the end.
+  var still = document.getElementById('still'), film = document.getElementById('film'), watch = document.getElementById('watch');
+  watch.addEventListener('click', function(e){
+    e.preventDefault();
+    still.hidden = true; film.hidden = false; watch.parentNode.hidden = true;
+    film.scrollIntoView({ block: 'center' });
+    film.play();
+  });
+  film.addEventListener('ended', function(){
+    if (document.fullscreenElement) document.exitFullscreen();
+    film.hidden = true; still.hidden = false; watch.parentNode.hidden = false;
+  });
 
   /* ------------------------------------------------ the trial download */
   // The browser's own confirmation before the package downloads. The version and size are written here by hand:
